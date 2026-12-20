@@ -33,7 +33,7 @@ This log records only genuine Code0/CodeZero activity. Copilot or other assistan
 - **Suggestions returned:** Consider shorter JWT expiry, authentication rate limiting, generic 404 responses, and stronger validation. Confirmed that JWT signing and verification explicitly restrict the algorithm to HS256 and task queries enforce ownership.
 - **Files modified by Code0:** None. This was a read-only verification.
 - **Independent check/result:** Code0 reported that the local `.env` file was not Git-tracked. The review confirmed several security observations, while role-based authorization and single-origin CORS require consideration in the context of the application's current scope.
-- **Verification status:** Code0 verification completed; remediation and independent testing remain pending.
+- **Verification status:** Code0 verification completed. Authentication rate limiting was subsequently implemented and locally tested in Activity 4. Other recommendations remain pending.
 
 ## Activity 4 — Authentication rate-limiting implementation
 
@@ -47,3 +47,14 @@ This log records only genuine Code0/CodeZero activity. Copilot or other assistan
 - **Manual API verification:** Login returned HTTP 401 for the first five requests and HTTP 429 for the sixth. Registration returned HTTP 400 for the first ten invalid requests and HTTP 429 for the eleventh.
 - **Files modified by Code0:** No unrelated application files were intentionally changed.
 - **Verification status:** Implementation and local manual verification completed. Production deployment verification pending.
+
+## Activity 5 — Render reverse-proxy configuration
+
+- **Exact prompt:**
+  "Configure Express proxy trust for the Render deployment. In server/src/app.js, add app.set('trust proxy', 1) immediately after the Express app is created. Do not modify any other files. Explain why this setting is needed for express-rate-limit behind Render's reverse proxy. Run the existing backend tests and report the results."
+
+- **Task performed:** Configured Express to trust one reverse-proxy hop.
+- **Files changed:** `server/src/app.js`.
+- **Reason:** Allows Express to identify the forwarded client IP when deployed behind Render's reverse proxy, supporting IP-based rate limiting.
+- **Independent verification:** Confirmed the setting appears immediately after `express()` initialization. Backend tests passed (8/8).
+- **Verification status:** Local implementation and regression tests passed. Production IP detection remains unverified.
