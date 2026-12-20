@@ -65,16 +65,27 @@ From the repository root:
 ```bash
 npm --prefix server install
 npm --prefix client install
-cp server/.env.example server/.env
+touch server/.env
 ```
 
-Edit `server/.env` and set `MONGODB_URI` to your Atlas connection string and `JWT_SECRET` to a random secret of at least 32 characters. For example, generate a secret locally with:
+Add the following settings to `server/.env`, replacing the MongoDB placeholders and JWT secret with your own values:
+
+```env
+NODE_ENV=development
+PORT=5001
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@YOUR-CLUSTER.mongodb.net/taskflow
+JWT_SECRET=replace-with-a-random-secret-at-least-32-characters
+JWT_EXPIRES_IN=7d
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Generate a JWT secret locally with:
 
 ```bash
 openssl rand -base64 48
 ```
 
-In Atlas, create a database user and allow the development machine's IP in Network Access. Keep the URI and secret in `server/.env`; never commit that file. `server/.env.example` contains placeholders only.
+In Atlas, create a database user and allow the development machine's IP in Network Access. Keep the URI and secret in `server/.env`; never commit that file. Environment files are intentionally not committed; the variable table below documents the required settings.
 
 ### Run the app
 
