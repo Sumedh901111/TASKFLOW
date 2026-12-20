@@ -1,159 +1,409 @@
-# TaskFlow
+# TaskFlow – MERN Task Management Application
 
-TaskFlow is a responsive, personal task manager built for the Frigga Cloud Labs Software Developer Intern practical assessment. It combines a React dashboard with a versioned Express/Mongoose API, JWT-based authentication, and user-scoped task access.
+**TaskFlow** is a full-stack, responsive task management application developed for the **Frigga Cloud Labs Software Developer Intern Practical Assessment**. It enables users to manage personal tasks through a secure dashboard with authentication, task tracking, filtering, sorting and progress statistics.
 
-## Screenshots
+## Live Application
 
-Screenshots are not included yet. The available browser capture produced incomplete images, so they were not committed as if they were representative. Capture the dashboard after configuring MongoDB and creating a demo account.
+| Component | URL |
+|---|---|
+| Frontend | https://taskflow-seven-liart.vercel.app |
+| Backend API | https://taskflow-580p.onrender.com |
+| API Health Check | https://taskflow-580p.onrender.com/api/v1/health |
+| GitHub Repository | https://github.com/Sumedh901111/TASKFLOW |
 
 ## Features
 
-- Account registration and login with bcrypt password hashing and signed JWTs.
-- Protected routes and persistent browser sessions; expired/invalid sessions are cleared.
-- User-specific task ownership enforced by the API, never by a client-provided user ID.
-- Dashboard totals for all, to-do, in-progress, completed, and overdue tasks.
-- Task create, view, edit, and delete with status, priority, description, and due date.
-- Server-side search, status/priority filters, sorting, and pagination.
-- Responsive layout, empty/loading/error states, and delete confirmation.
-- Request validation with Zod, Helmet security headers, CORS allow-listing, and centralized errors.
+### Authentication and Security
+- User registration and login.
+- Password hashing using bcryptjs.
+- JWT-based authentication.
+- Protected frontend routes.
+- Persistent authenticated sessions.
+- User-specific task ownership and access control.
+- Input validation using Zod.
+- Security headers using Helmet.
+- CORS origin allow-listing.
+- Centralized error handling.
 
-## Technology
+### Task Management
+- Create, view, update and delete tasks.
+- Set task titles and descriptions.
+- Assign priorities: Low, Medium and High.
+- Track task status: To Do, In Progress and Completed.
+- Set task due dates.
+- Search tasks by keyword.
+- Filter tasks by status and priority.
+- Sort tasks and paginate results.
+- Delete confirmation and appropriate loading, empty and error states.
 
-- **Client:** React 19, Vite, Tailwind CSS v4, React Router, Axios, Lucide React.
-- **Server:** Node.js, Express 5, MongoDB/Mongoose, JWT, bcryptjs, Zod, Helmet, CORS, Morgan.
-- **Tests:** Jest, Supertest, and MongoDB Memory Server (tests do not need Atlas credentials).
+### Dashboard
+- Total task statistics.
+- To Do, In Progress and Completed task counts.
+- Overdue task tracking.
+- Recent task overview.
+- Responsive dashboard interface.
 
-## Architecture
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite |
+| Styling | Tailwind CSS v4 |
+| Routing | React Router |
+| HTTP Client | Axios |
+| Icons | Lucide React |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Validation | Zod |
+| Security | Helmet, CORS |
+| Logging | Morgan |
+| Testing | Jest, Supertest, MongoDB Memory Server |
+| Frontend Quality | ESLint |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+
+## System Architecture
+
+TaskFlow follows a client-server architecture.
 
 ```text
-client/
-  src/
-    components/       # common, forms, layout
-    context/          # authenticated session state
-    hooks/
-    pages/
-    routes/           # protected/public route gates
-    services/         # Axios, auth, and task API calls
-    utils/
-server/
-  src/
-    config/           # validated environment and MongoDB connection
-    controllers/
-    middleware/       # authentication, validation, errors
-    models/
-    routes/
-    services/
-    utils/
-    app.js
-    server.js
-  tests/
+                 User
+                  |
+                  v
+       React Frontend (Vercel)
+                  |
+             Axios API
+                  |
+             HTTPS REST
+                  |
+                  v
+       Express Backend (Render)
+                  |
+          Authentication
+          Validation
+          Middleware
+                  |
+                  v
+          Controllers
+                  |
+                  v
+            Services
+                  |
+                  v
+          Mongoose Models
+                  |
+                  v
+           MongoDB Atlas
 ```
 
-The API uses a small MVC split: routes validate and dispatch, controllers shape HTTP responses, services contain auth/query logic, and Mongoose models own persistence rules. Task reads and writes always include the authenticated owner in their database filter.
+### Project Structure
 
-## Local setup
+```text
+TASKFLOW/
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── utils/
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── vercel.json
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/
+│   └── package.json
+│
+├── .gitignore
+├── CODE0_LOG.md
+└── README.md
+```
 
-### Requirements
+The backend uses a modular MVC-inspired structure. Routes handle endpoint definitions and validation, controllers manage HTTP requests and responses, services contain application logic, and Mongoose models handle database persistence.
 
-- Node.js 20.19+ (or 22.12+) and npm.
-- MongoDB Atlas database, or a local MongoDB instance.
+All task queries are scoped to the authenticated user to prevent unauthorized access to another user's data.
 
-### Install
+## Local Installation and Setup
 
-From the repository root:
+### Prerequisites
+
+- Node.js 20.19+ or 22.12+
+- npm
+- MongoDB Atlas account or local MongoDB instance
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Sumedh901111/TASKFLOW.git
+cd TASKFLOW
+```
+
+### 2. Install dependencies
 
 ```bash
 npm --prefix server install
 npm --prefix client install
+```
+
+### 3. Configure backend environment variables
+
+Create a local environment file:
+
+```bash
 touch server/.env
 ```
 
-Add the following settings to `server/.env`, replacing the MongoDB placeholders and JWT secret with your own values:
+Add the following configuration:
 
 ```env
 NODE_ENV=development
 PORT=5001
-MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@YOUR-CLUSTER.mongodb.net/taskflow
+MONGODB_URI=mongodb://127.0.0.1:27017/taskflow
 JWT_SECRET=replace-with-a-random-secret-at-least-32-characters
 JWT_EXPIRES_IN=7d
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
-Generate a JWT secret locally with:
+For MongoDB Atlas, replace the local MongoDB URI with your own Atlas connection string.
+
+Generate a secure JWT secret using:
 
 ```bash
 openssl rand -base64 48
 ```
 
-In Atlas, create a database user and allow the development machine's IP in Network Access. Keep the URI and secret in `server/.env`; never commit that file. Environment files are intentionally not committed; the variable table below documents the required settings.
+Never commit your actual `.env` file or expose database credentials and JWT secrets.
 
-### Run the app
+### 4. Start the backend
 
-Start the backend and frontend in separate terminals:
+From the repository root:
 
 ```bash
 npm --prefix server run dev
 ```
 
+The backend starts on the configured port.
+
+### 5. Start the frontend
+
+Open another terminal:
+
 ```bash
 npm --prefix client run dev
 ```
 
-Open the Vite URL printed in the client terminal (normally `http://localhost:5173`). Vite proxies `/api` requests to `http://localhost:5000` during development. The backend refuses to start if required environment settings are missing or invalid.
+Open the local Vite URL:
 
-### Validate
+```text
+http://localhost:5173
+```
+
+The Vite development proxy forwards `/api` requests to the backend at `http://127.0.0.1:5001`.
+
+## Environment Variables
+
+### Backend
+
+| Variable | Required | Description |
+|---|---|---|
+| NODE_ENV | No | Application environment |
+| PORT | No | Backend server port |
+| MONGODB_URI | Yes | MongoDB connection string |
+| JWT_SECRET | Yes | JWT signing secret, minimum 32 characters |
+| JWT_EXPIRES_IN | No | Token expiration duration; defaults to 7d |
+| CLIENT_ORIGIN | No | Allowed frontend origin for CORS |
+
+### Frontend
+
+| Variable | Required | Description |
+|---|---|---|
+| VITE_API_URL | No | Backend API base URL; defaults to `/api/v1` |
+
+For production, configure:
+
+```env
+VITE_API_URL=https://taskflow-580p.onrender.com/api/v1
+```
+
+## API Documentation
+
+**Base URL:** `https://taskflow-580p.onrender.com/api/v1`
+
+Successful API responses follow this structure:
+
+```json
+{
+  "success": true,
+  "data": {}
+}
+```
+
+Error responses follow this structure:
+
+```json
+{
+  "success": false,
+  "error": {
+    "message": "Error message",
+    "details": []
+  }
+}
+```
+
+### Authentication Endpoints
+
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| GET | `/health` | No | API health check |
+| POST | `/auth/register` | No | Register a new account |
+| POST | `/auth/login` | No | Authenticate a user |
+| GET | `/auth/me` | Yes | Retrieve current user |
+
+### Task Endpoints
+
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| GET | `/tasks` | Yes | Retrieve tasks |
+| GET | `/tasks/stats` | Yes | Retrieve dashboard statistics |
+| POST | `/tasks` | Yes | Create a task |
+| GET | `/tasks/:taskId` | Yes | Retrieve a specific task |
+| PATCH | `/tasks/:taskId` | Yes | Update a task |
+| DELETE | `/tasks/:taskId` | Yes | Delete a task |
+
+Authenticated requests use:
+
+```http
+Authorization: Bearer <JWT_TOKEN>
+```
+
+The task listing endpoint supports keyword search, status filtering, priority filtering, sorting and pagination.
+
+### Task Values
+
+**Status**
+- `todo`
+- `in-progress`
+- `completed`
+
+**Priority**
+- `low`
+- `medium`
+- `high`
+
+## Testing and Quality Verification
+
+The following checks were performed during development.
+
+| Verification | Result |
+|---|---|
+| User registration | Passed |
+| User login | Passed |
+| Task creation | Passed |
+| Task retrieval | Passed |
+| Task updating | Passed |
+| Task deletion | Passed |
+| Database persistence after refresh | Passed |
+| Search and filtering | Passed |
+| Sorting | Passed |
+| Backend automated tests | 8/8 passed |
+| Frontend ESLint | Passed |
+| Frontend production build | Passed |
+
+### Automated Backend Tests
+
+Run:
 
 ```bash
 npm --prefix server test
+```
+
+Verified test cases include:
+
+1. Health endpoint response.
+2. Registration validation and password hashing.
+3. Login with valid and invalid credentials.
+4. Authentication enforcement and invalid task input rejection.
+5. Task creation, retrieval, filtering, updating and deletion.
+6. Protection against cross-user task access.
+7. Priority sorting, pagination and overdue task counts.
+8. Unknown API route handling.
+
+### Frontend Quality Checks
+
+Run:
+
+```bash
 npm --prefix client run lint
 npm --prefix client run build
 ```
 
-The first Jest run may download a MongoDB binary for MongoDB Memory Server; later runs use its local cache. Tests use an isolated in-memory database.
+Both commands completed successfully during project verification.
 
-At final verification, `npm audit --omit=dev` reported zero vulnerabilities. The full audit still reports moderate findings in the Jest-only transitive `glob`/`minimatch` tree; the available automatic fix requires a forced Jest version change, so it was not applied without compatibility testing.
+## Deployment
 
-## Environment variables
+TaskFlow is deployed using separate frontend and backend hosting services.
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `NODE_ENV` | No | `development`, `test`, or `production`; defaults to `development`. |
-| `PORT` | No | API port; defaults to `5000`. |
-| `MONGODB_URI` | Yes | MongoDB connection URI. |
-| `JWT_SECRET` | Yes | HMAC signing secret, at least 32 characters. |
-| `JWT_EXPIRES_IN` | No | JWT expiration duration accepted by `jsonwebtoken`; defaults to `7d`. |
-| `CLIENT_ORIGIN` | No | Exact browser origin allowed by CORS; defaults to `http://localhost:5173`. |
-| `VITE_API_URL` | No | Client API base URL; defaults to `/api/v1` for the Vite development proxy. Set to the deployed API base URL in production. |
+### Frontend – Vercel
 
-## API
+- Repository: GitHub TaskFlow repository.
+- Root Directory: `client`
+- Framework: Vite.
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Environment Variable: `VITE_API_URL`
 
-Base path: `/api/v1`. Successful responses use `{ "success": true, "data": ... }`; errors use `{ "success": false, "error": { "message": "...", "details": [...] } }`. Authenticated requests send `Authorization: Bearer <token>`.
+### Backend – Render
 
-| Method | Path | Auth | Purpose |
-| --- | --- | --- | --- |
-| `GET` | `/health` | No | API health and timestamp. |
-| `POST` | `/auth/register` | No | Register with `{ "name", "email", "password" }`; returns user and token. |
-| `POST` | `/auth/login` | No | Sign in with `{ "email", "password" }`; returns user and token. |
-| `GET` | `/auth/me` | Yes | Return the current authenticated user. |
-| `GET` | `/tasks` | Yes | List tasks; supports `q`, `status`, `priority`, `sort`, `order`, `page`, `limit`. |
-| `GET` | `/tasks/stats` | Yes | Return task counts and five recent tasks. |
-| `POST` | `/tasks` | Yes | Create a task with title, optional description, status, priority, and due date. |
-| `GET` | `/tasks/:taskId` | Yes | Read one owned task. |
-| `PATCH` | `/tasks/:taskId` | Yes | Update one or more task fields. |
-| `DELETE` | `/tasks/:taskId` | Yes | Delete one owned task. |
+- Repository: GitHub TaskFlow repository.
+- Root Directory: `server`
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Environment variables: `NODE_ENV`, `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_ORIGIN`.
 
-Task status values are `todo`, `in-progress`, `completed`; priorities are `low`, `medium`, `high`. Due dates accept a valid date string or `null`. The server rejects unknown fields, invalid input, and unauthorized access; a task owned by another user is returned as `404`.
+### Database – MongoDB Atlas
 
-## Deployment notes
+MongoDB Atlas provides persistent cloud database storage. Network access and database credentials are configured through Atlas and the backend hosting environment.
 
-No deployment has been performed. External deployment requires a configured Atlas database and credentials for the hosting providers.
+## Code0 Development Documentation
 
-- **Render API:** configure the `server/` directory as the service root, install with `npm install`, start with `npm start`, and set the server environment variables above. Set `CLIENT_ORIGIN` to the exact Vercel origin.
-- **Vercel client:** configure `client/` as the project root, build with `npm run build`, output `dist`, and set `VITE_API_URL` to the deployed API URL ending in `/api/v1`. `client/vercel.json` sends client-side routes to the Vite SPA entry point.
-- Ensure the API is reachable over HTTPS and the MongoDB Atlas network allow-list includes the backend host.
+The `CODE0_LOG.md` file documents the Code0-assisted development activities associated with the project.
 
-Deployment URLs will be added only after the deployed registration/login/task flows have actually been tested.
+It records development assistance and outcomes based on the activities actually performed. No unverified prompts or results are claimed.
 
-## Assessment activity log
+## Future Improvements
 
-See [CODE0_LOG.md](./CODE0_LOG.md). Only activities with verifiable prompts and results should be recorded; unavailable details are marked rather than invented.
+- Task reminders and notifications.
+- Calendar-based task visualization.
+- Task labels and categories.
+- Improved analytics and productivity insights.
+- Automated end-to-end testing.
+
+## Author
+
+**Sumedh Bodke**
+
+Computer Engineering Student
+
+GitHub: [@Sumedh901111](https://github.com/Sumedh901111)
+
+---
+
+**TaskFlow – Plan. Track. Complete.**
