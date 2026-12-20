@@ -25,6 +25,23 @@
 - CORS origin allow-listing.
 - Centralized error handling.
 
+  ## Screenshots
+
+### Registration
+![Registration](screenshots/registration.png)
+
+### Login
+![Login](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Task Management
+![Task Management](screenshots/task-management.png)
+
+### Search, Filter and Sort
+![Search, Filter and Sort](screenshots/search-filter.png)
+
 ### Task Management
 - Create, view, update and delete tasks.
 - Set task titles and descriptions.
