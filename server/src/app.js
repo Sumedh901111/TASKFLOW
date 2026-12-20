@@ -8,6 +8,7 @@ import authRoutes from './routes/authRoutes.js'
 import taskRoutes from './routes/taskRoutes.js'
 
 export const app = express()
+app.set('trust proxy', 1)
 
 app.disable('x-powered-by')
 app.use(helmet())
