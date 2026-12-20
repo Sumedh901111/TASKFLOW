@@ -7,7 +7,7 @@ coverage/
 **/.env
 .env.*
 .DS_Store
-!.env.example
+**/.env.example
 *.log
 .idea/
 .vscode/*
